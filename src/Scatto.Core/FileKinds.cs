@@ -7,11 +7,15 @@ public static class FileKinds
     public static bool IsProgram(string path) => Path.GetExtension(path).ToLowerInvariant() is
         ".exe" or ".dll" or ".sys" or ".ocx" or ".cpl" or ".scr" or ".mui" or ".ax" or ".drv" or ".efi" or ".msi" or ".msix" or ".appx";
 
+    /// <summary>I file con cui Windows gestisce la memoria: sempre nella cartella principale del disco, e sempre bloccati.</summary>
+    public static bool IsWindowsMemory(string path) => Path.GetDirectoryName(path) == Path.GetPathRoot(path)
+        && Path.GetFileName(path).ToLowerInvariant() is ("pagefile.sys" or "swapfile.sys" or "hiberfil.sys");
+
     /// <summary>Null se non è un tipo noto.</summary>
     public static string? Describe(string path) => Path.GetFileName(path).ToLowerInvariant() switch
     {
-        "pagefile.sys" or "swapfile.sys" => T("memoria di riserva di Windows: la gestisce da solo", "Windows' spare memory, which it manages by itself"),
-        "hiberfil.sys" => T("serve a Windows per la sospensione e l'avvio rapido", "used by Windows for hibernation and fast startup"),
+        "pagefile.sys" or "swapfile.sys" when IsWindowsMemory(path) => T("memoria di riserva di Windows: la gestisce da solo", "Windows' spare memory, which it manages by itself"),
+        "hiberfil.sys" when IsWindowsMemory(path) => T("serve a Windows per la sospensione e l'avvio rapido", "used by Windows for hibernation and fast startup"),
         "desktop.ini" => T("l'aspetto della cartella in Windows (icona e nome)", "how Windows shows this folder (icon and name)"),
         "thumbs.db" => T("le miniature delle immagini della cartella", "thumbnails of the pictures in this folder"),
         var name when name.StartsWith("ntuser.dat") => T("le impostazioni di Windows di questo utente", "this user's Windows settings"),

@@ -66,7 +66,7 @@ public sealed class FileIdentifier(IReadOnlyList<InstalledProgram> installed, Pr
     /// <param name="typeName">Come Windows chiama questo tipo di file, per quelli che non conosciamo.</param>
     public FileIdentity Identify(string path, string typeName = "")
     {
-        var readable = FileKinds.IsProgram(path) && FolderReader.FromPath(path) is { IsCloudOnly: false }; // aprire un file solo online lo scaricherebbe
+        var readable = FileKinds.IsProgram(path) && !FileKinds.IsWindowsMemory(path) && FolderReader.FromPath(path) is { IsCloudOnly: false }; // aprire un file solo online lo scaricherebbe
         var version = readable ? VersionOf(path) : null;
         var (program, certainty, reason) = Sure(path) ?? Likely(path, version) ?? (null, Certainty.Unknown, Hint(path));
         return new(FileKinds.Describe(path) ?? (typeName.Length > 0 ? typeName : T("un file di un tipo che non conosco", "a file of an unknown type")),
@@ -75,6 +75,7 @@ public sealed class FileIdentifier(IReadOnlyList<InstalledProgram> installed, Pr
 
     (string?, Certainty, string)? Sure(string path)
     {
+        if (FileKinds.IsWindowsMemory(path)) return ("Windows", Certainty.Sure, T("è un file che Windows crea e usa da solo", "Windows creates and uses this file by itself"));
         if (StoreFamily(path) is { } family && storeName(family) is { } app) return (app, Certainty.Sure, T("è un'app dello Store e questa è la sua cartella", "it is a Store app and this is its folder"));
         if (InFolderOf(path, declared: true) is { } name) return (name, Certainty.Sure, T("è nella sua cartella", "it is in its folder"));
         return StoreFamily(path) is null && IsProtected(path) ? ("Windows", Certainty.Sure, T("è un file protetto del sistema", "it is a protected system file")) : null;

@@ -170,6 +170,34 @@ public class FileIdentityTests
     }
 
     [TestMethod]
+    public async Task WithoutAUsableFingerprintItSearchesTheName()
+    {
+        var locked = temp.File("bloccato.sys");
+        using (new FileStream(locked, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            StringAssert.StartsWith((await OnlineLookup.UrlAsync(locked, default)).AbsoluteUri, "https://duckduckgo.com/");
+            StringAssert.Contains(OnlineLookup.Explain(locked), "nome del file");
+        }
+        StringAssert.Contains(OnlineLookup.Explain(locked), "VirusTotal");
+
+        var huge = temp.File("enorme.exe"); // VirusTotal non ne ha di così grandi, e leggerlo tutto durerebbe minuti
+        using (var file = File.OpenWrite(huge)) file.SetLength(651L << 20);
+        StringAssert.Contains(OnlineLookup.Explain(huge), "nome del file");
+    }
+
+    [TestMethod]
+    public void TheMemoryOfWindowsBelongsToWindows()
+    {
+        var pc = FileIdentifier.ForThisPc(_ => null);
+        var found = pc.Identify(Path.GetPathRoot(Environment.SystemDirectory) + "pagefile.sys");
+        Is(found, "Windows", Certainty.Sure);
+        Assert.IsNull(found.Maker);
+        var fake = pc.Identify(temp.File("pagefile.sys")); // lo stesso nome altrove non garantisce nulla
+        Assert.AreNotEqual(Certainty.Sure, fake.Certainty);
+        Assert.DoesNotContain("memoria", fake.What);
+    }
+
+    [TestMethod]
     public Task TheMenuAnswersInAWindow() => TestUi.Ui.InvokeAsync(() =>
     {
         var window = Question.ForInfo(null, "x.dll", "Che cos'è: un componente", "Apre VirusTotal", "Cerca online");
