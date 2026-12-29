@@ -23,6 +23,7 @@ sealed class Residency : IDisposable
     Forms.NotifyIcon? tray;
 
     public event Action? ExitRequested;
+    public event Action? UpdatesRequested;
     /// <summary>L'installazione chiede di chiudere, senza domande all'utente.</summary>
     public event Action? QuitRequested;
     public bool HotkeyRegistered { get; }
@@ -85,6 +86,7 @@ sealed class Residency : IDisposable
         if (tray is not null) return;
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add(T("Apri FindAndFile", "Open FindAndFile"), null, (_, _) => Show());
+        menu.Items.Add(T("Cerca aggiornamenti", "Check for updates"), null, (_, _) => { Show(); UpdatesRequested?.Invoke(); });
         menu.Items.Add(T("Esci", "Exit"), null, (_, _) => ExitRequested?.Invoke());
         tray = new Forms.NotifyIcon
         {

@@ -14,9 +14,13 @@ public partial class Guide : UserControl
     public Guide() => InitializeComponent();
 
     public event Action? Closed;
+    public event Action<bool>? UpdatesChosen;
+    public event Action? UpdatesRequested;
 
-    public void Open()
+    public void Open(bool checkUpdates)
     {
+        NotifyUpdates.IsChecked = checkUpdates;
+        VersionText.Text = T("Versione ", "Version ") + typeof(Guide).Assembly.GetName().Version!.ToString(3);
         StartWithWindows.IsChecked = Autostart.IsOn;
         Visibility = Visibility.Visible;
         UpdateLayout();
@@ -33,6 +37,14 @@ public partial class Guide : UserControl
     {
         try { Autostart.IsOn = StartWithWindows.IsChecked == true; }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Security.SecurityException) { StartWithWindows.IsChecked = Autostart.IsOn; }
+    }
+
+    void OnNotifyUpdates(object sender, RoutedEventArgs e) => UpdatesChosen?.Invoke(NotifyUpdates.IsChecked == true);
+
+    void OnCheckNow(object sender, RoutedEventArgs e)
+    {
+        Close(); // la risposta arriva nella finestra
+        UpdatesRequested?.Invoke();
     }
 
     void OnClose(object sender, RoutedEventArgs e) => Close();

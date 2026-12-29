@@ -44,7 +44,7 @@ public partial class MainWindow : Window
         drivesTimer.Tick += async (_, _) => { drivesTimer.Stop(); await ShowDrivesAsync(); };
 
         var session = Session.Load(sessionFile);
-        guideSeen = session.GuideSeen;
+        (guideSeen, checkUpdates, lastCheck) = (session.GuideSeen, session.CheckUpdates, session.LastCheck);
         foreach (var path in session.Favorites) favorites.Add(Place.Favorite(path));
         foreach (var tab in session.Tabs) AddTab(tab);
         Favorites.ItemsSource = favorites;
@@ -71,7 +71,7 @@ public partial class MainWindow : Window
         saveTimer.Stop();
         try
         {
-            Session.Save(sessionFile, new([.. tabs.Select(t => t.State)], tabs.IndexOf(current), [.. favorites.Select(f => f.Path)], guideSeen));
+            Session.Save(sessionFile, new([.. tabs.Select(t => t.State)], tabs.IndexOf(current), [.. favorites.Select(f => f.Path)], guideSeen, checkUpdates, lastCheck));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

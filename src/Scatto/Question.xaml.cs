@@ -47,6 +47,16 @@ public partial class Question : Window
         return window;
     }
 
+    /// <summary>Una risposta, con una nota più in piccolo su che cosa fa il pulsante.</summary>
+    internal static Question ForInfo(Window? owner, string title, string text, string note, string more)
+    {
+        var window = ForConfirm(owner, title, text, more);
+        window.Problem.Text = note;
+        window.Problem.Visibility = Visibility.Visible;
+        window.No.Content = T("Chiudi", "Close");
+        return window;
+    }
+
     public static Dialogs Dialogs(Window owner) => new(
         (title, proposal, check) => ForName(owner, title, proposal, check) is var window && window.ShowDialog() == true ? window.Answer.Text : null,
         (title, text, yes) => ForConfirm(owner, title, text, yes).ShowDialog() == true,

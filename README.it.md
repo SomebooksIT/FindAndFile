@@ -14,7 +14,7 @@
 2. Lascia la spunta su **Everything**, a meno che tu non lo usi già. È il programma gratuito di voidtools che rende istantanee le ricerche. Windows chiede il permesso solo per questa parte.
 3. FindAndFile si apre con una guida di quattro punti. Per rivederla premi `F1`.
 
-Per aggiornare, apri la versione nuova sopra la vecchia: schede e impostazioni restano. Per disinstallare usa "App installate" nelle Impostazioni di Windows. Everything si toglie a parte, perché può servire ad altri programmi.
+Per aggiornare, scegli **Aggiorna** quando FindAndFile ti avvisa di una versione nuova, oppure apri il nuovo file di installazione sopra il vecchio: schede e impostazioni restano. La versione 1.0.0 non ha questo avviso: va aggiornata a mano, una volta sola. Per disinstallare usa "App installate" nelle Impostazioni di Windows. Everything si toglie a parte, perché può servire ad altri programmi.
 
 ## Che cosa fa
 
@@ -25,9 +25,10 @@ Per aggiornare, apri la versione nuova sopra la vecchia: schede e impostazioni r
 - **Anteprima** di Word, Excel, PowerPoint, PDF, immagini e testo con la barra spaziatrice, senza aprirli.
 - **File più grandi** e **peso delle cartelle**, per vedere che cosa occupa spazio.
 - **Fai pulizia** divide una cartella in gruppi: programmi, archivi, file vecchi e copie identiche. Di ogni copia un file resta sempre fuori dall'elenco. FindAndFile non elimina mai nulla da solo.
+- **Che cos'è questo file?** Tasto destro su un file che non riconosci, per sapere a che cosa serve, di quale programma è, chi lo ha fatto e quanto è certa la risposta.
 - **Rispetta OneDrive:** non scarica i file solo online per mostrarli o cercarli, e chiede conferma prima di eliminarli.
 
-FindAndFile non si collega mai a internet e non raccoglie dati. Schede e preferiti restano in `%LOCALAPPDATA%\FindAndFile`.
+FindAndFile non raccoglie dati. Si collega solo a GitHub, circa una volta al giorno, per sapere se c'è una versione nuova, e non invia nulla su di te o sui tuoi file. Il controllo si spegne nella guida (`F1`). "Cerca online", in "Che cos'è questo file?", apre il browser solo quando lo premi: VirusTotal riceve l'impronta di un programma, mai il file; per gli altri file una ricerca sul web riceve il nome. Schede e preferiti restano in `%LOCALAPPDATA%\FindAndFile`.
 
 ## Da sapere
 

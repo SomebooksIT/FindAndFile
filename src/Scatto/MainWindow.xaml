@@ -21,6 +21,7 @@
             <MenuItem Header="{local:T 'Nuovo file di testo', 'New text file'}" Tag="here" Click="OnNewFile" />
             <MenuItem Header="{local:T 'Aggiungi o togli dai preferiti', 'Add to or remove from favorites'}" Tag="folder" Click="OnMenuFavorite" />
             <Separator />
+            <MenuItem Header="{local:T 'Che cos\'è questo file?', 'What is this file?'}" Tag="file" Click="OnMenuIdentify" />
             <MenuItem Header="{local:T 'Proprietà', 'Properties'}" Click="OnMenuProperties" />
             <MenuItem Header="{local:T 'Altre opzioni di Windows…', 'More Windows options…'}" Click="OnMenuWindows" />
         </ContextMenu>
@@ -36,6 +37,15 @@
     </Window.Resources>
     <Grid>
     <DockPanel x:Name="Body">
+        <Border x:Name="UpdateBar" DockPanel.Dock="Top" Visibility="Collapsed" Margin="8,8,8,0" Padding="12,6" CornerRadius="6"
+                Background="{DynamicResource SubtleFillColorSecondaryBrush}" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <DockPanel>
+                <Button x:Name="UpdateLater" DockPanel.Dock="Right" Margin="8,0,0,0" Click="OnUpdateLater" />
+                <Button x:Name="UpdateButton" DockPanel.Dock="Right" Margin="8,0,0,0" Content="{local:T 'Aggiorna', 'Update'}" Style="{DynamicResource AccentButtonStyle}" Click="OnUpdate"
+                        ToolTip="{local:T 'Scarica la versione nuova, la installa e riapre FindAndFile', 'Download the new version, install it and reopen FindAndFile'}" />
+                <TextBlock x:Name="UpdateText" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </Border>
         <DockPanel DockPanel.Dock="Top" Margin="8">
             <ComboBox x:Name="Scope" DockPanel.Dock="Right" Width="160" Margin="8,0,0,0" SelectedIndex="0"
                       SelectionChanged="OnScopeChanged" AutomationProperties.Name="{local:T 'Dove cercare', 'Where to search'}">

@@ -29,6 +29,9 @@ public partial class App : Application
         residency = new Residency(window);
         residency.ExitRequested += async () => { if (await window.CanExitAsync()) Shutdown(); };
         residency.QuitRequested += async () => { await window.WaitIdleAsync(); Shutdown(); };
+        // solo la copia installata: aggiornarne un'altra ne creerebbe una seconda
+        if (File.Exists(Path.Combine(AppContext.BaseDirectory, "unins000.exe"))) window.StartUpdates(new(new(), typeof(App).Assembly.GetName().Version!, Path.Combine(Path.GetDirectoryName(Session.DefaultFile)!, "aggiornamento")));
+        residency.UpdatesRequested += async () => await window.CheckUpdatesAsync(asked: true);
         if (!residency.HotkeyRegistered)
             window.ShowStatus(T("Ctrl+Alt+F è già usata da un altro programma.", "Ctrl+Alt+F is already used by another program."));
         if (hidden) residency.CreateTrayIcon();

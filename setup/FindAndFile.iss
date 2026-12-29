@@ -67,6 +67,8 @@ Name: "{autoprograms}\{#App}"; Filename: "{app}\{#Exe}"
 
 [Run]
 Filename: "{app}\{#Exe}"; Description: "{cm:LaunchProgram,{#App}}"; Flags: nowait postinstall skipifsilent
+; aggiornamento chiesto dall'app (src/Scatto/MainWindow.Updates.cs): la riapre
+Filename: "{app}\{#Exe}"; Flags: nowait; Check: IsUpdate
 
 [Code]
 const
@@ -89,6 +91,11 @@ begin
     for I := 0 to GetArrayLength(Keys) - 1 do
       if RegQueryStringValue(Root, UninstallKey + '\' + Keys[I], 'DisplayName', Name) and (Pos('everything ', Lowercase(Name) + ' ') = 1) then
         Result := True;
+end;
+
+function IsUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:AGGIORNA|0}') = '1';
 end;
 
 // Acceso (anche in versione portatile) o tra i programmi installati, in qualunque cartella e versione.

@@ -14,7 +14,7 @@
 2. Leave the box for **Everything** checked, unless you already use it. It is the free program by voidtools that makes searches instant. Windows asks for permission only for this part.
 3. FindAndFile opens with a four-point guide. Press `F1` to see it again.
 
-To update, open the new version over the old one: tabs and settings are kept. To uninstall, use "Installed apps" in Windows Settings. Everything is removed separately, because other programs may use it.
+To update, choose **Update** when FindAndFile tells you there is a new version, or open the new installer over the old one: tabs and settings are kept. Version 1.0.0 does not have this notice, so update it by hand once. To uninstall, use "Installed apps" in Windows Settings. Everything is removed separately, because other programs may use it.
 
 ## What it does
 
@@ -25,9 +25,10 @@ To update, open the new version over the old one: tabs and settings are kept. To
 - **Preview** Word, Excel, PowerPoint, PDF, images and text with the `Space` bar, without opening them.
 - **Largest files** and **folder sizes**, to see what is taking up space.
 - **Clean up** a folder by group: installers, archives, old files and identical copies. One of each set of copies always stays out of the list. FindAndFile never deletes anything by itself.
+- **What is this file?** Right-click a file you do not recognize to see what it is for, which program it belongs to and who made it, and how certain the answer is.
 - **OneDrive aware:** it does not download online-only files to show or search them, and asks before deleting them.
 
-FindAndFile itself never connects to the internet and collects no data. Your tabs and favorites stay in `%LOCALAPPDATA%\FindAndFile`.
+FindAndFile collects no data. It connects only to GitHub, about once a day, to see if there is a new version, and sends nothing about you or your files. You can turn this off in the guide (`F1`). "Search online", in "What is this file?", opens your browser only when you click it: VirusTotal receives a program's fingerprint, never the file, and for other files a web search receives the file's name. Your tabs and favorites stay in `%LOCALAPPDATA%\FindAndFile`.
 
 ## Good to know
 
@@ -59,6 +60,7 @@ FindAndFile itself never connects to the internet and collects no data. Your tab
 
 ## Known limits
 
+- "What is this file?" works from clues, because Windows does not record who creates files. For data left by programs the answer is often "likely" or "unknown". "Certain" means the file is in that program's folder, not that it is harmless.
 - Undo does not cover operations that replaced or merged something, permanent deletions, or changes made by other programs.
 - The preview does not support old `.doc`, `.xls` and `.ppt` files, password-protected files, or PDFs and images over 200 MB.
 - "Clean up" looks only at files directly in the open folder, not in its subfolders.

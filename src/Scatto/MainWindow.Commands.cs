@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -48,6 +50,8 @@ public partial class MainWindow
             FocusSearch();
             saveTimer.Start();
         };
+        Guide.UpdatesChosen += on => { checkUpdates = on; saveTimer.Start(); };
+        Guide.UpdatesRequested += async () => await CheckUpdatesAsync(asked: true);
         Loaded += (_, _) => { if (!guideSeen) OpenGuide(); };
     }
 
@@ -145,7 +149,7 @@ public partial class MainWindow
     IReadOnlyList<string> Selected => menuPaths ?? current.ActivePane.SelectedPaths;
 
     /// <summary>Un comando può essere fatto di più operazioni, con domande in mezzo: "Esci" deve aspettarlo tutto.</summary>
-    async Task Track(Task command)
+    internal async Task Track(Task command)
     {
         active.Add(command);
         try { await command; }
@@ -271,7 +275,7 @@ public partial class MainWindow
     {
         var menu = (ContextMenu)sender;
         menuPaths = current.ActivePane.SelectedPaths;
-        var folder = Selected.Count == 1 && current.ActivePane.Items.FirstOrDefault(i => i.Path == Selected[0]) is { IsFolder: true };
+        var only = Selected.Count == 1 ? current.ActivePane.Items.FirstOrDefault(i => i.Path == Selected[0]) : null;
         foreach (var item in menu.Items.OfType<MenuItem>())
             item.IsEnabled = item.Tag switch
             {
@@ -279,7 +283,8 @@ public partial class MainWindow
                 "some" => Selected.Count > 0,
                 "paste" => state.CanCreate && FileData.FromClipboard().Paths.Count > 0,
                 "here" => state.CanCreate,
-                "folder" => folder,
+                "folder" => only is { IsFolder: true },
+                "file" => only is { IsFolder: false },
                 _ => Selected.Count > 0 || state.CanCreate,
             };
     }
@@ -298,6 +303,23 @@ public partial class MainWindow
     void OnMenuCopy(object sender, RoutedEventArgs e) => CopyToClipboard(cut: false);
     void OnMenuPaste(object sender, RoutedEventArgs e) => Paste();
     void OnMenuFavorite(object sender, RoutedEventArgs e) => ToggleFavorite(Selected[0]);
+
+    async void OnMenuIdentify(object sender, RoutedEventArgs e)
+    {
+        if (current.ActivePane.Items.FirstOrDefault(i => i.Path == Selected[0]) is not { } entry) return;
+        var type = await ShellTypes.GetAsync(entry);
+        var (text, note) = await Task.Run(() => (FileIdentifier.ForThisPc(StoreApps.NameOf).Identify(entry.Path, type.Name).Describe(), OnlineLookup.Explain(entry.Path)));
+        if (Question.ForInfo(this, entry.Name, text, note, T("Cerca online", "Search online")).ShowDialog() != true) return;
+        try
+        {
+            var url = await Task.Run(() => OnlineLookup.UrlAsync(entry.Path, default));
+            Process.Start(new ProcessStartInfo(url.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or Win32Exception)
+        {
+            ShowStatus(T("Non riesco a leggere il file, o ad aprire il browser.", "The file could not be read, or the browser could not be opened."));
+        }
+    }
 
     void OnMenuProperties(object sender, RoutedEventArgs e) => WithShellMenu(menu => menu.ShowProperties());
 
@@ -386,21 +408,21 @@ public partial class MainWindow
     void OpenGuide()
     {
         Body.IsEnabled = false;
-        Guide.Open();
+        Guide.Open(checkUpdates);
     }
 
     /// <summary>Falso se c'è un'operazione in corso e l'utente preferisce restare; altrimenti ne aspetta la fine.</summary>
-    internal async Task<bool> CanExitAsync()
+    internal async Task<bool> CanExitAsync(CancellationToken ct = default)
     {
-        if (runner.Running == 0) return true;
+        if (active.Count == 0 && runner.Running == 0) return true;
         if (!dialogs.Confirm(T("C'è un'operazione in corso", "An operation is in progress"), T("Sto ancora lavorando sui tuoi file. Se confermi, FindAndFile si chiude da solo appena ha finito.", "Your files are still being processed. If you confirm, FindAndFile will close by itself as soon as it is done."), T("Esci alla fine", "Exit when done"))) return false;
-        await WaitIdleAsync();
+        await WaitIdleAsync(ct);
         return true;
     }
 
-    internal async Task WaitIdleAsync()
+    internal async Task WaitIdleAsync(CancellationToken ct = default)
     {
         // Aspettare direttamente le operazioni può girare a vuoto per sempre: una già finita esce dall'elenco un attimo dopo.
-        while (active.Count > 0 || runner.Running > 0) await Task.Delay(100);
+        while (active.Count > 0 || runner.Running > 0) await Task.Delay(100, ct);
     }
 }

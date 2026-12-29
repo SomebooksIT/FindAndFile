@@ -39,9 +39,16 @@
                     <ContentControl Style="{StaticResource Step}" Tag="&#xE7A7;">
                         <TextBlock TextWrapping="Wrap"><Bold><Run Text="{local:T 'Hai sbagliato?', 'Made a mistake?'}" /></Bold><Run Text="{local:T ' Premi «Annulla» e l\'ultima operazione torna indietro. La riga in basso ti dice sempre che cosa puoi fare.', ' Press “Undo” and the last operation is reversed. The line at the bottom always tells you what you can do.'}" /></TextBlock>
                     </ContentControl>
-                    <CheckBox x:Name="StartWithWindows" Click="OnAutostart" Margin="0,4,0,20">
+                    <CheckBox x:Name="StartWithWindows" Click="OnAutostart" Margin="0,4,0,4">
                         <TextBlock TextWrapping="Wrap" Text="{local:T 'Avvia FindAndFile insieme a Windows, così Ctrl+Alt+F lo apre subito da qualsiasi programma', 'Start FindAndFile with Windows, so Ctrl+Alt+F opens it at once from any program'}" />
                     </CheckBox>
+                    <CheckBox x:Name="NotifyUpdates" Click="OnNotifyUpdates" Margin="0,0,0,8">
+                        <TextBlock TextWrapping="Wrap" Text="{local:T 'Avvisami quando c\'è una versione nuova (circa una volta al giorno FindAndFile lo chiede a GitHub, senza inviare nulla sui tuoi file)', 'Tell me when there is a new version (about once a day FindAndFile asks GitHub, without sending anything about your files)'}" />
+                    </CheckBox>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                        <TextBlock x:Name="VersionText" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Button x:Name="CheckNow" Content="{local:T 'Cerca aggiornamenti', 'Check for updates'}" Click="OnCheckNow" />
+                    </StackPanel>
                     <DockPanel>
                         <Button x:Name="StartButton" DockPanel.Dock="Right" Content="{local:T 'Inizia', 'Start'}" Style="{DynamicResource AccentButtonStyle}" MinWidth="120" Click="OnClose" />
                         <TextBlock Text="{local:T 'Puoi riaprire questa guida con F1.', 'You can open this guide again with F1.'}" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />

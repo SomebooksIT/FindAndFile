@@ -84,6 +84,13 @@ public partial class EnglishTests
             Look();
             foreach (var title in new[] { T("Rinomina il file", "Rename the file"), T("Nuova cartella", "New folder") }) Collect(Question.ForName(null, title, "a.txt", _ => new(null)), seen);
             Collect(Question.ForConfirm(null, "Title", "Text", "Yes"), seen);
+            // la descrizione l'ha scritta chi ha fatto il file, nella sua lingua
+            foreach (var path in new[] { folder.Path + @"\a.exe", Path.Combine(Environment.SystemDirectory, "kernel32.dll"), Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + @"\Contoso\x.dat" })
+                Collect(Question.ForInfo(null, "Title", FileIdentifier.ForThisPc(_ => null).Identify(path) is var id ? (id with { Description = null }).Describe() : "", OnlineLookup.Explain(path), "Search online"), seen);
+            window.StartUpdates(new(new System.Net.Http.HttpClient(new FakeGitHub()), new(1, 1, 0), folder.Path + @"\s\update"));
+            await window.CheckUpdatesAsync(asked: true);
+            Assert.AreEqual("FindAndFile 1.2.0 is available.", window.UpdateText.Text);
+            Look();
 
             Assert.IsGreaterThan(80, seen.Count, "il giro deve aver letto davvero la finestra");
             var italian = seen.Where(t => Italiano().IsMatch(t)).ToArray();

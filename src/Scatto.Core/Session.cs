@@ -3,7 +3,8 @@ using System.Text.Json;
 namespace Scatto.Core;
 
 public sealed record TabState(string Left, string Right, bool RightVisible, bool RightActive);
-public sealed record SessionState(IReadOnlyList<TabState> Tabs, int Active, IReadOnlyList<string> Favorites, bool GuideSeen = false);
+public sealed record SessionState(IReadOnlyList<TabState> Tabs, int Active, IReadOnlyList<string> Favorites, bool GuideSeen = false,
+    bool CheckUpdates = true, DateTime? LastCheck = null);
 
 /// <summary>Schede e preferiti tra un avvio e l'altro.</summary>
 public static class Session
