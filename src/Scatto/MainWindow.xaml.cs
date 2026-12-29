@@ -41,7 +41,7 @@ public partial class MainWindow : Window
         LeftView.OtherPaneRequested += () => { if (current.RightVisible) RightView.FocusList(); };
         RightView.OtherPaneRequested += LeftView.FocusList;
         saveTimer.Tick += (_, _) => SaveSession();
-        drivesTimer.Tick += async (_, _) => { drivesTimer.Stop(); await ShowDrivesAsync(); };
+        drivesTimer.Tick += async (_, _) => { drivesTimer.Stop(); await ShowDrivesAsync(); if (Disks is { } open) await open.RefreshAsync(); };
 
         var session = Session.Load(sessionFile);
         (guideSeen, checkUpdates, lastCheck) = (session.GuideSeen, session.CheckUpdates, session.LastCheck);
@@ -52,7 +52,7 @@ public partial class MainWindow : Window
         Tabs.SelectedIndex = session.Active;
         StartCommands();
 
-        IsVisibleChanged += (_, _) => UpdateShown();
+        IsVisibleChanged += (_, _) => { UpdateShown(); if (!IsVisible) Disks?.Close(); };
         StateChanged += (_, _) => UpdateShown();
         SearchBox.Focus();
         Loaded += async (_, _) => await ShowDrivesAsync();
@@ -312,10 +312,37 @@ public partial class MainWindow : Window
 
     async Task ShowDrivesAsync() => Drives.ItemsSource = await Place.DrivesAsync();
 
-    async void OnPlaceClick(object sender, RoutedEventArgs e)
+    async void OnPlaceClick(object sender, RoutedEventArgs e) => await OpenPlaceAsync((string)((FrameworkElement)sender).Tag);
+
+    async Task OpenPlaceAsync(string path)
     {
         var view = ActiveView;
-        if (await current.ActivePane.OpenAsync((string)((FrameworkElement)sender).Tag)) view.FocusList();
+        if (await current.ActivePane.OpenAsync(path)) view.FocusList();
+    }
+
+    internal DisksWindow? Disks { get; private set; }
+
+    /// <summary>Se è già aperta la porta davanti e rilegge.</summary>
+    async void OnDisks(object sender, RoutedEventArgs e)
+    {
+        if (Disks is { } open)
+        {
+            if (open.WindowState == WindowState.Minimized) open.WindowState = WindowState.Normal;
+            open.Activate();
+            await open.RefreshAsync();
+            return;
+        }
+        Disks = new(async path => await OpenFromDisksAsync(path), everything.FolderSizesAsync) { Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner };
+        Disks.Closed += (_, _) => Disks = null;
+        Disks.Show();
+        Disks.Owner = null; // serviva a metterla al centro: con un proprietario coprirebbe sempre la cartella appena aperta
+    }
+
+    internal async Task OpenFromDisksAsync(string path)
+    {
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+        await OpenPlaceAsync(path);
     }
 
     void ToggleFavorite(string folder)

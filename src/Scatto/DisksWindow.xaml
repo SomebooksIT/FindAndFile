@@ -1,0 +1,131 @@
+<Window x:Class="Scatto.DisksWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Scatto"
+        Title="{local:T 'Dischi - FindAndFile', 'Drives - FindAndFile'}" Width="760" Height="740" MinWidth="480" MinHeight="420" PreviewKeyDown="OnKeyDown">
+    <Window.Resources>
+        <!-- Foreground è il colore del pieno; il fondo è lo stesso, più chiaro. -->
+        <Style x:Key="Bar" TargetType="ProgressBar">
+            <Setter Property="Foreground" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" CornerRadius="4" Background="{TemplateBinding Foreground}" Opacity="0.18" />
+                            <Border x:Name="PART_Indicator" CornerRadius="4" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Icon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <BooleanToVisibilityConverter x:Key="Shown" />
+        <DataTemplate x:Key="DiskTemplate">
+            <DockPanel Margin="4,8">
+                <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="26" Margin="0,2,16,0" VerticalAlignment="Top" />
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding AlmostFull, Converter={StaticResource Shown}}">
+                            <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" Margin="0,0,6,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                            <TextBlock Text="{local:T 'Quasi pieno', 'Almost full'}" FontWeight="SemiBold" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <ProgressBar Value="{Binding UsedPercent, Mode=OneWay}" Height="12" Margin="0,8" Visibility="{Binding HasSpace, Converter={StaticResource Shown}}" AutomationProperties.Name="{local:T 'Spazio occupato', 'Space used'}">
+                        <ProgressBar.Style>
+                            <Style TargetType="ProgressBar" BasedOn="{StaticResource Bar}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding AlmostFull}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ProgressBar.Style>
+                    </ProgressBar>
+                    <TextBlock Text="{Binding SpaceText}" TextWrapping="Wrap" />
+                    <DockPanel Margin="0,2,0,0">
+                        <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" Margin="0,3,6,0" VerticalAlignment="Top" Foreground="{DynamicResource SystemFillColorCriticalBrush}" Visibility="{Binding IsAtRisk, Converter={StaticResource Shown}}" />
+                        <TextBlock Text="{Binding HealthText}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </DockPanel>
+                </StackPanel>
+            </DockPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="FolderTemplate">
+            <Button Click="OnFolderClick" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" BorderThickness="0" Padding="8,5" ToolTip="{Binding Path}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="AutomationProperties.Name"><Setter.Value><MultiBinding StringFormat="{}{0}, {1}"><Binding Path="Name" /><Binding Path="SizeText" /></MultiBinding></Setter.Value></Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path}" Value="{x:Null}">
+                                <Setter Property="IsHitTestVisible" Value="False" />
+                                <Setter Property="Focusable" Value="False" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="70" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                    <ProgressBar Grid.Column="1" Value="{Binding Percent, Mode=OneWay}" Height="12" Style="{StaticResource Bar}" />
+                    <TextBlock Grid.Column="2" Text="{Binding SizeText}" TextAlignment="Right" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+    </Window.Resources>
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" MaxHeight="330" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right" Content="{local:T 'Aggiorna', 'Refresh'}" Click="OnRefresh" ToolTip="{local:T 'Rileggi tutto (F5)', 'Read everything again (F5)'}" />
+            <TextBlock Text="{local:T 'I dischi di questo PC', 'The drives on this PC'}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </DockPanel>
+        <ListBox x:Name="DiskList" Grid.Row="1" ItemTemplate="{StaticResource DiskTemplate}" SelectionChanged="OnDiskSelected" BorderThickness="0" Background="Transparent"
+                 HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False" AutomationProperties.Name="{local:T 'Dischi', 'Drives'}">
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Spoken}" />
+                    <!-- quello di serie riempie la scheda di colore, e la barra non si distingue più -->
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="Card" CornerRadius="8" Padding="12,4" Margin="0,2" BorderThickness="2" BorderBrush="Transparent" Background="Transparent">
+                                    <ContentPresenter />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Card" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="Card" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                        <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </ListBox.ItemContainerStyle>
+        </ListBox>
+        <StackPanel Grid.Row="2" Margin="0,16,0,8">
+            <TextBlock x:Name="FoldersTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock x:Name="FoldersNote" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
+            <ProgressBar x:Name="Weighing" IsIndeterminate="True" Margin="0,8,0,0" Visibility="Collapsed" AutomationProperties.Name="{local:T 'Calcolo in corso', 'Calculating'}" />
+        </StackPanel>
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <ItemsControl x:Name="Folders" Margin="0,0,14,0" ItemTemplate="{StaticResource FolderTemplate}" Focusable="False" AutomationProperties.Name="{local:T 'Cartelle più pesanti', 'Heaviest folders'}" />
+        </ScrollViewer>
+    </Grid>
+</Window>

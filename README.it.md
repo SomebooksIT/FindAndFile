@@ -24,6 +24,7 @@ Per aggiornare, scegli **Aggiorna** quando FindAndFile ti avvisa di una versione
 - **Annulla** per copia, spostamento, rinomina ed eliminazione.
 - **Anteprima** di Word, Excel, PowerPoint, PDF, immagini e testo con la barra spaziatrice, senza aprirli.
 - **File più grandi** e **peso delle cartelle**, per vedere che cosa occupa spazio.
+- **Dischi** mostra in una finestra a parte quanto è pieno ogni disco, il suo stato di salute e un grafico delle cartelle più pesanti.
 - **Fai pulizia** divide una cartella in gruppi: programmi, archivi, file vecchi e copie identiche. Di ogni copia un file resta sempre fuori dall'elenco. FindAndFile non elimina mai nulla da solo.
 - **Che cos'è questo file?** Tasto destro su un file che non riconosci, per sapere a che cosa serve, di quale programma è, chi lo ha fatto e quanto è certa la risposta.
 - **Rispetta OneDrive:** non scarica i file solo online per mostrarli o cercarli, e chiede conferma prima di eliminarli.
@@ -35,7 +36,7 @@ FindAndFile non raccoglie dati. Si collega solo a GitHub, circa una volta al gio
 - Chiudere la finestra la nasconde, così `Ctrl+Alt+F` la riapre subito. Per uscire davvero, tasto destro sull'icona vicino all'orologio.
 - Il trascinamento funziona come in Esplora file: sullo stesso disco sposta, su un altro copia. `Ctrl` copia sempre, `Maiusc` sposta sempre.
 - "Elimina" usa il cestino. Quando non è possibile, per esempio su una chiavetta, FindAndFile chiede prima.
-- Senza Everything 1.4 acceso, la ricerca per nome copre solo la cartella aperta; mancano anche il peso delle cartelle e "File più grandi".
+- Senza Everything 1.4 acceso, la ricerca per nome copre solo la cartella aperta; mancano anche il peso delle cartelle, il grafico delle cartelle in "Dischi" e "File più grandi".
 
 ## Tasti
 

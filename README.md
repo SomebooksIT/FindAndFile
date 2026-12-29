@@ -24,6 +24,7 @@ To update, choose **Update** when FindAndFile tells you there is a new version, 
 - **Undo** for copy, move, rename and delete.
 - **Preview** Word, Excel, PowerPoint, PDF, images and text with the `Space` bar, without opening them.
 - **Largest files** and **folder sizes**, to see what is taking up space.
+- **Drives** opens a separate window showing how full each drive is, its health and a chart of the heaviest folders.
 - **Clean up** a folder by group: installers, archives, old files and identical copies. One of each set of copies always stays out of the list. FindAndFile never deletes anything by itself.
 - **What is this file?** Right-click a file you do not recognize to see what it is for, which program it belongs to and who made it, and how certain the answer is.
 - **OneDrive aware:** it does not download online-only files to show or search them, and asks before deleting them.
@@ -35,7 +36,7 @@ FindAndFile collects no data. It connects only to GitHub, about once a day, to s
 - Closing the window hides it, so it reopens at once with `Ctrl+Alt+F`. To really exit, right-click its icon near the clock.
 - Dragging works like in File Explorer: it moves on the same disk and copies to another disk. `Ctrl` always copies, `Shift` always moves.
 - Delete uses the Recycle Bin. When that is not possible, for example on a USB stick, FindAndFile asks first.
-- Without Everything 1.4 running, name search only covers the open folder, and folder sizes and "Largest files" are not available.
+- Without Everything 1.4 running, name search only covers the open folder, and folder sizes, the folder chart in "Drives" and "Largest files" are not available.
 
 ## Keyboard shortcuts
 

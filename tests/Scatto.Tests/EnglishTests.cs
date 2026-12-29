@@ -87,6 +87,17 @@ public partial class EnglishTests
             // la descrizione l'ha scritta chi ha fatto il file, nella sua lingua
             foreach (var path in new[] { folder.Path + @"\a.exe", Path.Combine(Environment.SystemDirectory, "kernel32.dll"), Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + @"\Contoso\x.dat" })
                 Collect(Question.ForInfo(null, "Title", FileIdentifier.ForThisPc(_ => null).Identify(path) is var id ? (id with { Description = null }).Describe() : "", OnlineLookup.Explain(path), "Search online"), seen);
+            var disks = new DisksWindow(_ => { }, (_, _) => Task.FromResult<IReadOnlyDictionary<string, long>>(new Dictionary<string, long>()));
+            await disks.RefreshAsync();
+            Collect(disks, seen);
+            foreach (var row in new[] { new DiskRow(new(@"C:\", "", "")), new(new(@"D:\", "", "")) })
+            {
+                seen.Add(row.Spoken);
+                row.Show(row.Path[0] == 'C' ? new DiskSpace(100, 5) : null);
+                foreach (var status in new[] { 0, 1, 2 }) { row.Show(new DiskHealth("Disk", 3, status)); seen.Add(row.Spoken); }
+            }
+            foreach (var bar in Disks.Heaviest(@"C:\", new Dictionary<string, long> { ["a"] = 1 }, 2, 1).Concat(Disks.Heaviest(@"C:\", new Dictionary<string, long> { ["a"] = 1 }, 2, 2))) seen.Add(bar.Name);
+            disks.Close();
             window.StartUpdates(new(new System.Net.Http.HttpClient(new FakeGitHub()), new(1, 1, 0), folder.Path + @"\s\update"));
             await window.CheckUpdatesAsync(asked: true);
             Assert.AreEqual("FindAndFile 1.2.0 is available.", window.UpdateText.Text);
