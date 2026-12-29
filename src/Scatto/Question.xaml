@@ -1,0 +1,16 @@
+<Window x:Class="Scatto.Question"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Scatto"
+        Width="460" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="20">
+        <TextBlock x:Name="Text" TextWrapping="Wrap" Margin="0,0,0,12" />
+        <TextBox x:Name="Answer" TextChanged="OnTextChanged" AutomationProperties.Name="{local:T 'Nome', 'Name'}" />
+        <TextBlock x:Name="Problem" TextWrapping="Wrap" Margin="2,8,0,0" MinHeight="40" AutomationProperties.LiveSetting="Assertive"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button x:Name="Yes" MinWidth="110" Click="OnYes" IsDefault="True" />
+            <Button x:Name="No" Content="{local:T 'Annulla', 'Cancel'}" MinWidth="110" Margin="8,0,0,0" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

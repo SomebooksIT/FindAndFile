@@ -1,0 +1,53 @@
+<UserControl x:Class="Scatto.Guide"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Scatto"
+             KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="OnKeyDown" AutomationProperties.Name="{local:T 'Guida', 'Guide'}">
+    <UserControl.Resources>
+        <Style x:Key="Step" TargetType="ContentControl">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <DockPanel Margin="0,0,0,16">
+                            <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="24" Width="48" VerticalAlignment="Top"
+                                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            <ContentPresenter />
+                        </DockPanel>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Rectangle Fill="Black" Opacity="0.45" MouseDown="OnOutsideClick" />
+        <Border MaxWidth="620" Margin="24" Padding="28" CornerRadius="10" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <StackPanel>
+                    <TextBlock Text="{local:T 'Benvenuto in FindAndFile', 'Welcome to FindAndFile'}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <TextBlock Text="{local:T 'Quattro cose da sapere, poi sei pronto.', 'Four things to know, then you are ready.'}" Margin="0,0,0,20" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <ContentControl Style="{StaticResource Step}" Tag="&#xE721;">
+                        <TextBlock TextWrapping="Wrap"><Bold><Run Text="{local:T 'Cerca.', 'Search.'}" /></Bold><Run Text="{local:T ' Scrivi nella casella in alto. Con «Nomi» trovi file e cartelle di tutto il PC mentre scrivi. Con «Contenuto» cerchi le parole dentro i file. «File più grandi» ti mostra che cosa occupa spazio.', ' Type in the box at the top. With “Names” you find files and folders across the whole PC as you type. With “Contents” you look for words inside files. “Largest files” shows what is taking up space.'}" /></TextBlock>
+                    </ContentControl>
+                    <ContentControl Style="{StaticResource Step}" Tag="&#xE89A;">
+                        <TextBlock TextWrapping="Wrap"><Bold><Run Text="{local:T 'Due pannelli.', 'Two panes.'}" /></Bold><Run Text="{local:T ' Apri in uno la cartella da cui prendi, nell\'altro quella in cui metti. Lavori sempre nel pannello con il bordo colorato: per cambiare, cliccaci dentro.', ' Open the folder you are taking files from in one pane, and the folder you are putting them in in the other. You always work in the pane with the colored border: click inside a pane to switch.'}" /></TextBlock>
+                    </ContentControl>
+                    <ContentControl Style="{StaticResource Step}" Tag="&#xE8DE;">
+                        <TextBlock TextWrapping="Wrap"><Bold><Run Text="{local:T 'Copia, sposta, elimina.', 'Copy, move, delete.'}" /></Bold><Run Text="{local:T ' Seleziona un file e usa i pulsanti in alto, oppure trascinalo nell\'altro pannello. Quello che elimini va nel cestino. Con la barra spaziatrice vedi un file senza aprirlo; con «Fai pulizia» trovi copie e file vecchi.', ' Select a file and use the buttons at the top, or drag it to the other pane. What you delete goes to the Recycle Bin. The space bar shows a file without opening it; “Clean up” finds copies and old files.'}" /></TextBlock>
+                    </ContentControl>
+                    <ContentControl Style="{StaticResource Step}" Tag="&#xE7A7;">
+                        <TextBlock TextWrapping="Wrap"><Bold><Run Text="{local:T 'Hai sbagliato?', 'Made a mistake?'}" /></Bold><Run Text="{local:T ' Premi «Annulla» e l\'ultima operazione torna indietro. La riga in basso ti dice sempre che cosa puoi fare.', ' Press “Undo” and the last operation is reversed. The line at the bottom always tells you what you can do.'}" /></TextBlock>
+                    </ContentControl>
+                    <CheckBox x:Name="StartWithWindows" Click="OnAutostart" Margin="0,4,0,20">
+                        <TextBlock TextWrapping="Wrap" Text="{local:T 'Avvia FindAndFile insieme a Windows, così Ctrl+Alt+F lo apre subito da qualsiasi programma', 'Start FindAndFile with Windows, so Ctrl+Alt+F opens it at once from any program'}" />
+                    </CheckBox>
+                    <DockPanel>
+                        <Button x:Name="StartButton" DockPanel.Dock="Right" Content="{local:T 'Inizia', 'Start'}" Style="{DynamicResource AccentButtonStyle}" MinWidth="120" Click="OnClose" />
+                        <TextBlock Text="{local:T 'Puoi riaprire questa guida con F1.', 'You can open this guide again with F1.'}" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </DockPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

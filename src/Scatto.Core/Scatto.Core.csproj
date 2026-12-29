@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Scatto.Tests" />
+    <InternalsVisibleTo Include="FindAndFile" />
+    <Content Include="../../third_party/ripgrep/rg.exe" Link="rg.exe" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../third_party/ripgrep/*" Exclude="../../third_party/ripgrep/rg.exe" Link="licenze/ripgrep/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

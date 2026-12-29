@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Scatto.Core/Scatto.Core.csproj" />
+  <Project Path="src/Scatto/Scatto.csproj" />
+  <Project Path="tests/Scatto.Tests/Scatto.Tests.csproj" />
+</Solution>

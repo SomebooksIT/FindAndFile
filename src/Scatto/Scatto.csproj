@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- la versione di Windows serve al lettore PDF di sistema -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <!-- il nome dell'app; nel codice resta quello di nascita, Scatto -->
+    <AssemblyName>FindAndFile</AssemblyName>
+    <RootNamespace>Scatto</RootNamespace>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <!-- solo per NotifyIcon: WPF non ha l'icona nell'area di notifica -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <StartupObject>Scatto.Program</StartupObject>
+    <ApplicationIcon>Scatto.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Le estensioni di Windows scritte per .NET Framework non reggono la protezione CET: Scatto si chiuderebbe aprendo "Proprietà" -->
+    <CETCompat>false</CETCompat>
+    <!-- ThemeMode (aspetto di Windows 11) e ancora marcato sperimentale -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <InternalsVisibleTo Include="Scatto.Tests" />
+    <ProjectReference Include="../Scatto.Core/Scatto.Core.csproj" />
+    <!-- serve solo ai PDF: precompilata peserebbe 53 MB invece di 24 -->
+    <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll" />
+  </ItemGroup>
+</Project>

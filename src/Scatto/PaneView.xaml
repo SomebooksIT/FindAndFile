@@ -1,0 +1,123 @@
+<UserControl x:Class="Scatto.PaneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Scatto"
+             IsKeyboardFocusWithinChanged="OnFocusWithinChanged" PreviewMouseDown="OnAnyClick">
+    <UserControl.Resources>
+        <!-- Prende il posto di "Tipo" nei risultati di una ricerca. -->
+        <GridViewColumn x:Key="FolderColumn" Header="{local:T 'Cartella', 'Folder'}" Width="175">
+            <GridViewColumn.CellTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Path, Converter={x:Static local:ParentFolderConverter.Instance}}" ToolTip="{Binding Path}"
+                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </DataTemplate>
+            </GridViewColumn.CellTemplate>
+        </GridViewColumn>
+    </UserControl.Resources>
+    <Border x:Name="Frame" BorderThickness="2" CornerRadius="6" Background="Transparent"
+            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="6">
+                <TextBlock x:Name="ActiveMark" Text="●" FontSize="14" VerticalAlignment="Center" Margin="2,0,6,0"
+                           Visibility="Hidden" ToolTip="{local:T 'Pannello attivo', 'Active pane'}" AutomationProperties.Name="{local:T 'Pannello attivo', 'Active pane'}" />
+                <Button x:Name="BackButton" Content="&#xE72B;" Style="{StaticResource IconButton}" Click="OnBack"
+                        ToolTip="{local:T 'Indietro (Alt+←)', 'Back (Alt+←)'}" AutomationProperties.Name="{local:T 'Indietro', 'Back'}" />
+                <Button x:Name="ForwardButton" Content="&#xE72A;" Style="{StaticResource IconButton}" Click="OnForward"
+                        ToolTip="{local:T 'Avanti (Alt+→)', 'Forward (Alt+→)'}" AutomationProperties.Name="{local:T 'Avanti', 'Forward'}" />
+                <Button Content="&#xE74A;" Style="{StaticResource IconButton}" Click="OnUp"
+                        ToolTip="{local:T 'Cartella superiore (Backspace)', 'Parent folder (Backspace)'}" AutomationProperties.Name="{local:T 'Cartella superiore', 'Parent folder'}" />
+                <TextBox x:Name="PathBox" Margin="4,0,0,0" PreviewKeyDown="OnPathKeyDown" LostKeyboardFocus="OnPathLostFocus"
+                         ToolTip="{local:T 'Percorso (Ctrl+L)', 'Path (Ctrl+L)'}" AutomationProperties.Name="{local:T 'Percorso', 'Path'}" />
+            </DockPanel>
+            <Border x:Name="NoticeBar" DockPanel.Dock="Top" Margin="6,0,6,6" Padding="10,6" CornerRadius="4" Visibility="Collapsed"
+                    Background="{DynamicResource SystemFillColorCautionBackgroundBrush}">
+                <TextBlock x:Name="NoticeText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            </Border>
+            <DockPanel x:Name="CoverageBar" DockPanel.Dock="Top" Margin="10,0,6,6" Visibility="Collapsed">
+                <Button x:Name="IncludeAllButton" DockPanel.Dock="Right" Content="{local:T 'Includi tutto', 'Include everything'}" Margin="8,0,0,0" VerticalAlignment="Top" Click="OnIncludeAll"
+                        ToolTip="{local:T 'Cerca anche nei file nascosti, binari e ignorati da git', 'Also search hidden files, binary files and files ignored by git'}" />
+                <TextBlock x:Name="CoverageText" TextWrapping="Wrap" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+            <StackPanel x:Name="CleanupBar" DockPanel.Dock="Top" Margin="6,0,6,6" Visibility="Collapsed">
+                <WrapPanel x:Name="CleanupGroups" AutomationProperties.Name="{local:T 'Gruppi di file', 'File groups'}">
+                    <CheckBox x:Name="OnlyOldBox" Content="{local:T 'Oltre un anno', 'Over a year old'}" Margin="8,0,0,4" VerticalAlignment="Center" Checked="OnGroupChosen" Unchecked="OnGroupChosen"
+                              ToolTip="{local:T 'Solo i file modificati da più di un anno', 'Only files last modified more than a year ago'}" />
+                </WrapPanel>
+                <TextBlock x:Name="CleanupHint" TextWrapping="Wrap" Margin="4,2,0,0" Visibility="Collapsed"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <TextBlock x:Name="CountText" DockPanel.Dock="Bottom" Margin="10,4"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.LiveSetting="Polite" />
+            <Grid>
+            <local:EntryList x:Name="List" Style="{DynamicResource {x:Type ListView}}" BorderThickness="0" AllowDrop="True" DragEnter="OnDragOver" DragOver="OnDragOver" DragLeave="OnDragLeave" Drop="OnDrop"
+                      PreviewMouseDown="OnListMouseDown" PreviewMouseMove="OnListMouseMove" PreviewMouseLeftButtonUp="OnListMouseUp" SelectionMode="Extended" AutomationProperties.Name="{local:T 'Elenco', 'List'}"
+                      VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Item"
+                      TextSearch.TextPath="Name" SelectionChanged="OnSelectionChanged" PreviewKeyDown="OnListKeyDown" PreviewTextInput="OnListTextInput"
+                      MouseDoubleClick="OnDoubleClick" GridViewColumnHeader.Click="OnHeaderClick">
+                <ListView.ItemContainerStyle>
+                    <!-- Modello proprio: quello di Windows 11 è alto 42 px e, se modificato, ignora le colonne. -->
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="Height" Value="28" />
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListViewItem">
+                                    <Grid Background="Transparent">
+                                        <Border x:Name="Hover" CornerRadius="4" Visibility="Hidden" Background="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                        <Border x:Name="Selection" CornerRadius="4" Visibility="Hidden" Opacity="0.25" Background="{DynamicResource AccentFillColorDefaultBrush}" />
+                                        <GridViewRowPresenter VerticalAlignment="Center" />
+                                    </Grid>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="local:PaneView.IsDropTarget" Value="True"><Setter TargetName="Selection" Property="Visibility" Value="Visible" /><Setter TargetName="Selection" Property="Opacity" Value="0.6" /></Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hover" Property="Visibility" Value="Visible" /></Trigger>
+                                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="Selection" Property="Visibility" Value="Visible" /></Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsHidden}" Value="True">
+                                <Setter Property="Opacity" Value="0.6" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.View>
+                    <GridView x:Name="Columns">
+                        <GridViewColumn x:Name="NameColumn" Header="{local:T 'Nome', 'Name'}" Width="260">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Image Width="18" Height="18" Margin="0,0,8,0" local:ShellTypes.Entry="{Binding}"
+                                               RenderOptions.BitmapScalingMode="HighQuality" />
+                                        <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn x:Name="SizeColumn" Header="{local:T 'Dimensione', 'Size'}" Width="110">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate><TextBlock Text="{Binding SizeText}" TextAlignment="Right" /></DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn x:Name="TypeColumn" Header="{local:T 'Tipo', 'Type'}" Width="105">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate><TextBlock local:ShellTypes.Entry="{Binding}" TextTrimming="CharacterEllipsis" /></DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn x:Name="ModifiedColumn" Header="{local:T 'Data modifica', 'Date modified'}" Width="112"
+                                        DisplayMemberBinding="{Binding Converter={x:Static local:DateTextConverter.Instance}}" />
+                    </GridView>
+                </ListView.View>
+            </local:EntryList>
+            <TextBlock x:Name="EmptyText" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="24"
+                       LineHeight="24" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Border x:Name="DropMark" IsHitTestVisible="False" Visibility="Collapsed" CornerRadius="4" Opacity="0.15" Background="{DynamicResource AccentFillColorDefaultBrush}" />
+            </Grid>
+        </DockPanel>
+    </Border>
+</UserControl>

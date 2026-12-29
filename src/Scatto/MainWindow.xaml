@@ -1,0 +1,139 @@
+<Window x:Class="Scatto.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Scatto"
+        Title="FindAndFile" Width="1400" Height="800" MinWidth="700" MinHeight="400" WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="OnKeyDown">
+    <Window.Resources>
+        <!-- Tag dice quando la voce si può usare. -->
+        <ContextMenu x:Key="ListMenu" Opened="OnListMenuOpened">
+            <MenuItem Header="{local:T 'Apri', 'Open'}" Tag="one" InputGestureText="{local:T 'Invio', 'Enter'}" FontWeight="SemiBold" Click="OnMenuOpen" />
+            <MenuItem Header="{local:T 'Vai alla cartella che lo contiene', 'Go to its folder'}" Tag="one" InputGestureText="{local:T 'Ctrl+Invio', 'Ctrl+Enter'}" Click="OnMenuReveal" />
+            <Separator />
+            <MenuItem Header="{local:T 'Taglia', 'Cut'}" Tag="some" InputGestureText="Ctrl+X" Click="OnMenuCut" />
+            <MenuItem Header="{local:T 'Copia', 'Copy'}" Tag="some" InputGestureText="Ctrl+C" Click="OnMenuCopy" />
+            <MenuItem Header="{local:T 'Incolla', 'Paste'}" Tag="paste" InputGestureText="Ctrl+V" Click="OnMenuPaste" />
+            <Separator />
+            <MenuItem Header="{local:T 'Rinomina', 'Rename'}" Tag="one" InputGestureText="F2" Click="OnRename" />
+            <MenuItem Header="{local:T 'Elimina', 'Delete'}" Tag="some" InputGestureText="{local:T 'Canc', 'Del'}" Click="OnDelete" />
+            <Separator />
+            <MenuItem Header="{local:T 'Nuova cartella', 'New folder'}" Tag="here" InputGestureText="F7" Click="OnNewFolder" />
+            <MenuItem Header="{local:T 'Nuovo file di testo', 'New text file'}" Tag="here" Click="OnNewFile" />
+            <MenuItem Header="{local:T 'Aggiungi o togli dai preferiti', 'Add to or remove from favorites'}" Tag="folder" Click="OnMenuFavorite" />
+            <Separator />
+            <MenuItem Header="{local:T 'Proprietà', 'Properties'}" Click="OnMenuProperties" />
+            <MenuItem Header="{local:T 'Altre opzioni di Windows…', 'More Windows options…'}" Click="OnMenuWindows" />
+        </ContextMenu>
+        <DataTemplate x:Key="PlaceTemplate">
+            <Button Click="OnPlaceClick" AllowDrop="True" DragEnter="OnPlaceDragOver" DragOver="OnPlaceDragOver" DragLeave="OnPlaceDragLeave" Drop="OnPlaceDrop" Tag="{Binding Path}" ToolTip="{Binding Path}" AutomationProperties.Name="{Binding Name}"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" BorderThickness="0" Padding="8,6">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Glyph}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Name}" MaxWidth="130" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+    </Window.Resources>
+    <Grid>
+    <DockPanel x:Name="Body">
+        <DockPanel DockPanel.Dock="Top" Margin="8">
+            <ComboBox x:Name="Scope" DockPanel.Dock="Right" Width="160" Margin="8,0,0,0" SelectedIndex="0"
+                      SelectionChanged="OnScopeChanged" AutomationProperties.Name="{local:T 'Dove cercare', 'Where to search'}">
+                <ComboBoxItem Content="{local:T 'Ovunque', 'Everywhere'}" />
+                <ComboBoxItem Content="{local:T 'Questa cartella', 'This folder'}" />
+            </ComboBox>
+            <StackPanel x:Name="PaneChoice" DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                <RadioButton x:Name="LeftChoice" Content="{local:T 'Sinistro', 'Left'}" Style="{StaticResource {x:Type ToggleButton}}" IsChecked="True" Click="OnPaneChosen"
+                             GroupName="Pane" ToolTip="{local:T 'Mostra i risultati nel pannello di sinistra', 'Show the results in the left pane'}" AutomationProperties.Name="{local:T 'Cerca nel pannello sinistro', 'Search in the left pane'}" />
+                <RadioButton x:Name="RightChoice" Content="{local:T 'Destro', 'Right'}" Style="{StaticResource {x:Type ToggleButton}}" Click="OnPaneChosen" Margin="2,0,0,0"
+                             GroupName="Pane" ToolTip="{local:T 'Mostra i risultati nel pannello di destra', 'Show the results in the right pane'}" AutomationProperties.Name="{local:T 'Cerca nel pannello destro', 'Search in the right pane'}" />
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                <RadioButton x:Name="NamesMode" Content="{local:T 'Nomi', 'Names'}" Style="{StaticResource {x:Type ToggleButton}}" IsChecked="True" Checked="OnModeChanged" Click="OnModeClick"
+                             GroupName="Mode" ToolTip="{local:T 'Cerca nei nomi (Tab nella casella per cambiare)', 'Search names (Tab in the box to switch)'}" AutomationProperties.Name="{local:T 'Cerca nei nomi', 'Search names'}" />
+                <RadioButton x:Name="ContentMode" Content="{local:T 'Contenuto', 'Contents'}" Style="{StaticResource {x:Type ToggleButton}}" Checked="OnModeChanged" Click="OnModeClick" Margin="2,0,0,0"
+                             GroupName="Mode" ToolTip="{local:T 'Cerca dentro i file (Tab nella casella per cambiare)', 'Search inside files (Tab in the box to switch)'}" AutomationProperties.Name="{local:T 'Cerca nel contenuto', 'Search file contents'}" />
+            </StackPanel>
+            <Button x:Name="SendButton" DockPanel.Dock="Right" Content="{local:T 'Cerca', 'Search'}" Margin="8,0,0,0" Visibility="Collapsed" Click="OnSend"
+                    ToolTip="{local:T 'Cerca nel contenuto (Invio)', 'Search file contents (Enter)'}" AutomationProperties.Name="{local:T 'Avvia la ricerca', 'Start the search'}" />
+            <Grid>
+                <TextBox x:Name="SearchBox" TextChanged="OnSearchTextChanged" PreviewKeyDown="OnSearchKeyDown" AutomationProperties.Name="{local:T 'Cerca', 'Search'}" />
+                <TextBlock x:Name="SearchHint" Text="{local:T 'Cerca per nome (Ctrl+F)', 'Search by name (Ctrl+F)'}" IsHitTestVisible="False" VerticalAlignment="Center" Margin="13,0"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="8,0,8,4">
+            <Button x:Name="NewFolderButton" Content="{local:T 'Nuova cartella', 'New folder'}" Tag="&#xE8F4;" Style="{StaticResource CommandButton}" Click="OnNewFolder" ToolTip="{local:T 'Crea una cartella nel pannello attivo (F7)', 'Create a folder in the active pane (F7)'}" />
+            <Button x:Name="NewFileButton" Content="{local:T 'Nuovo file', 'New file'}" Tag="&#xE8A5;" Style="{StaticResource CommandButton}" Click="OnNewFile" ToolTip="{local:T 'Crea un file di testo vuoto nel pannello attivo', 'Create an empty text file in the active pane'}" />
+            <Button x:Name="CopyButton" Tag="&#xE8C8;" Style="{StaticResource CommandButton}" Click="OnCopy" ToolTip="{local:T 'Copia ciò che hai selezionato (F5)', 'Copy what you selected (F5)'}" />
+            <Button x:Name="MoveButton" Tag="&#xE8DE;" Style="{StaticResource CommandButton}" Click="OnMove" ToolTip="{local:T 'Sposta ciò che hai selezionato (F6)', 'Move what you selected (F6)'}" />
+            <Button x:Name="RenameButton" Content="{local:T 'Rinomina', 'Rename'}" Tag="&#xE8AC;" Style="{StaticResource CommandButton}" Click="OnRename" ToolTip="{local:T 'Cambia il nome dell\'elemento selezionato (F2)', 'Change the name of the selected item (F2)'}" />
+            <Button x:Name="DeleteButton" Content="{local:T 'Elimina', 'Delete'}" Tag="&#xE74D;" Style="{StaticResource CommandButton}" Click="OnDelete" ToolTip="{local:T 'Metti nel cestino ciò che hai selezionato (Canc)', 'Send what you selected to the Recycle Bin (Del)'}" />
+            <Button x:Name="UndoButton" Tag="&#xE7A7;" Style="{StaticResource CommandButton}" Click="OnUndo" ToolTip="{local:T 'Torna indietro di un\'operazione (Ctrl+Z)', 'Undo the last operation (Ctrl+Z)'}" />
+            <Button x:Name="LargestButton" Content="{local:T 'File più grandi', 'Largest files'}" Tag="&#xEB05;" Style="{StaticResource CommandButton}" Click="OnLargest" ToolTip="{local:T 'Mostra i file che occupano più spazio su questo PC', 'Show the files taking up the most space on this PC'}" />
+            <Button x:Name="CleanupButton" Tag="&#xEA99;" Style="{StaticResource CommandButton}" Click="OnCleanup" ToolTip="{local:T 'Dividi i file della cartella in gruppi, con le copie identiche, per sfoltirla in fretta', 'Sort the files in this folder into groups, including identical copies, so you can clear it out quickly'}" />
+            <Button x:Name="PreviewButton" Content="{local:T 'Anteprima', 'Preview'}" Tag="&#xE8FF;" Style="{StaticResource CommandButton}" Click="OnPreview" ToolTip="{local:T 'Mostra il contenuto del file selezionato, senza aprirlo (Spazio)', 'Show the contents of the selected file without opening it (Space)'}" />
+            <Button x:Name="PanesButton" Tag="&#xE89A;" Style="{StaticResource CommandButton}" Click="OnPanes" ToolTip="{local:T 'Mostra o nascondi il secondo pannello (Ctrl+P)', 'Show or hide the second pane (Ctrl+P)'}" />
+            <Button x:Name="GuideButton" Content="{local:T 'Guida', 'Guide'}" Tag="&#xE897;" Style="{StaticResource CommandButton}" Click="OnGuide" ToolTip="{local:T 'Come si usa FindAndFile (F1)', 'How to use FindAndFile (F1)'}" />
+        </WrapPanel>
+        <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="12,0,12,10" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+        <ScrollViewer DockPanel.Dock="Left" Width="190" Margin="8,0,0,8" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel>
+                <TextBlock Text="{local:T 'Preferiti', 'Favorites'}" Margin="8,6" FontWeight="SemiBold" />
+                <ItemsControl x:Name="Favorites" ItemTemplate="{StaticResource PlaceTemplate}" AutomationProperties.Name="{local:T 'Preferiti', 'Favorites'}" ContextMenuOpening="OnFavoriteMenu">
+                    <ItemsControl.ContextMenu>
+                        <ContextMenu><MenuItem Header="{local:T 'Togli dai preferiti', 'Remove from favorites'}" Click="OnRemoveFavorite" /></ContextMenu>
+                    </ItemsControl.ContextMenu>
+                </ItemsControl>
+                <TextBlock Text="{local:T 'Dischi', 'Drives'}" Margin="8,16,8,6" FontWeight="SemiBold" />
+                <ItemsControl x:Name="Drives" ItemTemplate="{StaticResource PlaceTemplate}" AutomationProperties.Name="{local:T 'Dischi', 'Drives'}" />
+            </StackPanel>
+        </ScrollViewer>
+        <DockPanel DockPanel.Dock="Top" Margin="8,0,8,6">
+            <Button DockPanel.Dock="Right" Content="&#xE710;" Style="{StaticResource IconButton}" Click="OnNewTab"
+                    ToolTip="{local:T 'Nuova scheda (Ctrl+T)', 'New tab (Ctrl+T)'}" AutomationProperties.Name="{local:T 'Nuova scheda', 'New tab'}" />
+            <ListBox x:Name="Tabs" SelectionChanged="OnTabSelected" MouseUp="OnTabsMouseUp" BorderThickness="0" Background="Transparent"
+                     ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="{local:T 'Schede', 'Tabs'}">
+                <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                        <Setter Property="Padding" Value="12,4,4,4" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Title}" MaxWidth="160" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <Button Content="&#xE711;" Style="{StaticResource IconButton}" Width="24" Height="24" FontSize="10" Margin="6,0,0,0"
+                                    Click="OnCloseTab" Focusable="False" ToolTip="{local:T 'Chiudi scheda (Ctrl+W)', 'Close tab (Ctrl+W)'}" AutomationProperties.Name="{local:T 'Chiudi scheda', 'Close tab'}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+        <Grid Margin="8,0,8,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition x:Name="RightWidth" />
+                <ColumnDefinition x:Name="PreviewWidth" Width="0" />
+            </Grid.ColumnDefinitions>
+            <local:PaneView x:Name="LeftView" />
+            <local:PaneView x:Name="RightView" Grid.Column="1" Margin="8,0,0,0" />
+            <local:PreviewView x:Name="PreviewPane" Grid.Column="2" Margin="8,0,0,0" Visibility="Collapsed" />
+        </Grid>
+    </DockPanel>
+    <local:Guide x:Name="Guide" Visibility="Collapsed" />
+    </Grid>
+</Window>
