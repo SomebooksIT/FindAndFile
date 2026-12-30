@@ -9,6 +9,7 @@
         <ContextMenu x:Key="ListMenu" Opened="OnListMenuOpened">
             <MenuItem Header="{local:T 'Apri', 'Open'}" Tag="one" InputGestureText="{local:T 'Invio', 'Enter'}" FontWeight="SemiBold" Click="OnMenuOpen" />
             <MenuItem Header="{local:T 'Vai alla cartella che lo contiene', 'Go to its folder'}" Tag="one" InputGestureText="{local:T 'Ctrl+Invio', 'Ctrl+Enter'}" Click="OnMenuReveal" />
+            <MenuItem Header="{local:T 'Mostra in Esplora file', 'Show in File Explorer'}" Tag="one" Click="OnMenuExplorer" />
             <Separator />
             <MenuItem Header="{local:T 'Taglia', 'Cut'}" Tag="some" InputGestureText="Ctrl+X" Click="OnMenuCut" />
             <MenuItem Header="{local:T 'Copia', 'Copy'}" Tag="some" InputGestureText="Ctrl+C" Click="OnMenuCopy" />

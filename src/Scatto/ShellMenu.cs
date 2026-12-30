@@ -43,6 +43,14 @@ sealed class ShellMenu : IDisposable
         finally { ids.ForEach(Marshal.FreeCoTaskMem); }
     }
 
+    /// <summary>Apre in Esplora file la cartella che contiene l'elemento, con l'elemento selezionato. Falso se Windows non lo trova.</summary>
+    public static bool ShowInExplorer(string path)
+    {
+        if (ShellInterop.IsAmbiguous(path) || SHParseDisplayName(path, 0, out var id, 0, out _) != 0) return false;
+        try { return SHOpenFolderAndSelectItems(id, 0, 0, 0) == 0; }
+        finally { Marshal.FreeCoTaskMem(id); }
+    }
+
     /// <summary>Mostra il menu ed esegue la scelta. Restituisce invece il nome dei comandi che spettano a Scatto, così si possono annullare.</summary>
     /// <param name="x">In pixel dello schermo.</param>
     public string? Show(int x, int y)
@@ -136,6 +144,7 @@ sealed class ShellMenu : IDisposable
     }
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHParseDisplayName(string name, IntPtr context, out IntPtr id, uint wanted, out uint attributes);
+    [DllImport("shell32.dll")] static extern int SHOpenFolderAndSelectItems(IntPtr folder, uint count, IntPtr items, uint flags);
     [DllImport("shell32.dll")] static extern int SHBindToParent(IntPtr id, in Guid type, out IShellFolder folder, out IntPtr child);
     [DllImport("user32.dll")] static extern IntPtr CreatePopupMenu();
     [DllImport("user32.dll")] static extern bool DestroyMenu(IntPtr menu);

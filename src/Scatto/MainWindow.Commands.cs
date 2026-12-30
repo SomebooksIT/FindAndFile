@@ -299,6 +299,15 @@ public partial class MainWindow
         if (current.ActivePane.Items.FirstOrDefault(i => i.Path == Selected[0]) is { } entry) await current.ActivePane.RevealAsync(entry);
     }
 
+    /// <summary>Falso se Windows non trova l'elemento. Sostituibile nelle prove, per non aprire finestre vere.</summary>
+    internal Func<string, bool> ShowInExplorer { get; set; } = ShellMenu.ShowInExplorer;
+
+    async void OnMenuExplorer(object sender, RoutedEventArgs e)
+    {
+        var path = Selected[0];
+        if (!await Task.Run(() => ShowInExplorer(path))) ShowStatus(T("Windows non trova questo elemento.", "Windows cannot find this item."));
+    }
+
     void OnMenuCut(object sender, RoutedEventArgs e) => CopyToClipboard(cut: true);
     void OnMenuCopy(object sender, RoutedEventArgs e) => CopyToClipboard(cut: false);
     void OnMenuPaste(object sender, RoutedEventArgs e) => Paste();

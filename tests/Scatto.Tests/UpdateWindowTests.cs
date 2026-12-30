@@ -150,6 +150,33 @@ public partial class MainWindowTests
     });
 
     [TestMethod]
+    public Task TheMenuShowsAFileOrAFolderInExplorer() => WithWindow(async (window, folder, pane) =>
+    {
+        var menu = (ContextMenu)window.Resources["ListMenu"];
+        MenuItem Open(params string[] names)
+        {
+            pane.SelectedPaths = [.. names.Select(n => Path.Combine(folder.Path, n))];
+            menu.RaiseEvent(new RoutedEventArgs(ContextMenu.OpenedEvent));
+            return menu.Items.OfType<MenuItem>().Single(i => i.Header is "Mostra in Esplora file");
+        }
+
+        var item = Open("b.txt");
+        File.Delete(Path.Combine(folder.Path, "b.txt")); // sparito a menu aperto
+        item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent)); // con Windows vero: non apre niente
+        await Until(() => window.Status.Text.EndsWith("Windows non trova questo elemento."));
+
+        var shown = new List<string>();
+        window.ShowInExplorer = path => { lock (shown) shown.Add(path); return true; };
+        foreach (var name in new[] { "a.txt", "altra" })
+        {
+            Open(name).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            await Until(() => { lock (shown) return shown.LastOrDefault() == Path.Combine(folder.Path, name); });
+        }
+        Assert.IsFalse(Open("a.txt", "altra").IsEnabled, "vale per un elemento solo");
+        Assert.IsFalse(Open().IsEnabled);
+    });
+
+    [TestMethod]
     public Task ADamagedDownloadIsNotInstalled() => WithWindow(async (window, folder, _) =>
     {
         var github = new FakeGitHub();
